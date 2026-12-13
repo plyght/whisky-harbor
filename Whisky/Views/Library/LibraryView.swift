@@ -36,7 +36,10 @@ struct LibraryView: View {
     /// because the bottle list is unchanged by a refresh, so watching only that
     /// left the button spinning without rebuilding anything.
     @Binding var refresh: Bool
-    let openSteamOS: (Int) -> Void
+    let needsWine: Bool
+    let addWindowsApp: () -> Void
+    @AppStorage("harbor.game.id") private var gameID = String(HarborPlan.bodycam)
+    @State private var showGame = false
 
     @AppStorage("librarySort") private var sort: LibrarySort = .recent
 
@@ -59,11 +62,27 @@ struct LibraryView: View {
     }
 
     var body: some View {
-        Group {
-            if model.rows.isEmpty {
-                emptyState
-            } else {
-                grid
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    if search.isEmpty {
+                        HarborView(gameID: $gameID, refresh: $refresh)
+                            .id("featuredGame")
+                    }
+                    if model.rows.isEmpty && search.isEmpty {
+                        onboarding
+                    } else if visible.isEmpty {
+                        ContentUnavailableView.search(text: search)
+                    } else {
+                        Text("Games & apps").font(.title2.bold())
+                        grid
+                    }
+                }
+                .frame(maxWidth: 1160, alignment: .leading)
+                .padding(22).frame(maxWidth: .infinity)
+            }
+            .onChange(of: showGame) {
+                withAnimation { proxy.scrollTo("featuredGame", anchor: .top) }
             }
         }
         .navigationTitle("library.title")
@@ -71,7 +90,8 @@ struct LibraryView: View {
         .toolbar { sortMenu }
         .toast($model.toast)
         .task(id: reloadTrigger) {
-            await model.reload(bottles: bottles)
+            if !bottles.isEmpty { await model.reload(bottles: bottles) }
+            else { model.clearLibrary() }
         }
         .onChange(of: sort, initial: true) {
             model.sort = sort
@@ -108,40 +128,43 @@ struct LibraryView: View {
         }
     }
 
+    private func openSteamOS(_ id: Int) {
+        search = ""
+        gameID = String(id)
+        showGame.toggle()
+    }
+
     private var grid: some View {
-        ScrollView {
-            LazyVGrid(
-                // 180 rather than 220 so two columns fit at the window's own
-                // minimum width, where the sidebar leaves about 330pt: one
-                // column of landscape cards is a list with wasted space.
-                columns: [GridItem(.adaptive(minimum: 180, maximum: 320), spacing: 14)],
-                spacing: 14
-            ) {
-                ForEach(visible) { row in
-                    LibraryCard(
-                        item: row.item,
-                        bottleName: row.bottleName,
-                        lastPlayed: row.lastPlayed,
-                        state: model.state(for: row.item),
-                        launch: {
-                            if case let .steam(id) = row.item.launch, id == HarborPlan.bodycam {
-                                openSteamOS(id)
-                            } else {
-                                model.launch(row, bottles: bottles)
-                            }
+        LazyVGrid(
+            // 180 rather than 220 so two columns fit at the window's own
+            // minimum width, where the sidebar leaves about 330pt: one
+            // column of landscape cards is a list with wasted space.
+            columns: [GridItem(.adaptive(minimum: 180, maximum: 320), spacing: 14)],
+            spacing: 14
+        ) {
+            ForEach(visible) { row in
+                LibraryCard(
+                    item: row.item,
+                    bottleName: row.bottleName,
+                    lastPlayed: row.lastPlayed,
+                    state: model.state(for: row.item),
+                    launch: {
+                        if case let .steam(id) = row.item.launch, id == HarborPlan.bodycam {
+                            openSteamOS(id)
+                        } else {
+                            model.launch(row, bottles: bottles)
                         }
-                    )
-                    .contextMenu { menu(for: row) }
-                }
+                    }
+                )
+                .contextMenu { menu(for: row) }
             }
-            .padding(18)
         }
     }
 
     @ViewBuilder
     private func menu(for row: LibraryRow) -> some View {
         if case let .steam(id) = row.item.launch {
-            Button("Open in SteamOS…") { openSteamOS(id) }
+            Button("Play with HarborPlay…") { openSteamOS(id) }
             Button("Run with Wine") { model.launch(row, bottles: bottles) }
         } else {
             Button("button.run") { model.launch(row, bottles: bottles) }
@@ -175,16 +198,29 @@ struct LibraryView: View {
         }
     }
 
-    private var emptyState: some View {
-        ContentUnavailableView {
-            Label("library.empty.title", systemImage: "square.grid.2x2")
-        } description: {
-            Text(bottles.isEmpty ? "library.empty.noBottle" : "library.empty.noPrograms")
-        } actions: {
-            if let first = bottles.first {
-                Button("library.empty.pinHint") { selectedBottle = first.url }
-                    .buttonStyle(.borderedProminent)
+    private var onboarding: some View {
+        VStack(alignment: .leading, spacing: 15) {
+            Text("Games & apps").font(.title2.bold())
+            HStack(spacing: 15) {
+                Image(systemName: "square.stack.3d.up.fill")
+                    .font(.system(size: 25)).foregroundStyle(.indigo)
+                    .frame(width: 52, height: 52).background(.indigo.opacity(0.12), in: RoundedRectangle(cornerRadius: 14))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(bottles.isEmpty ? "Run Windows apps with Wine" : "Add a game to your library").font(.headline)
+                    Text(bottles.isEmpty ? "Install Steam or a Windows app in a bottle. No virtual machine required."
+                         : "Pin a program in a bottle or install a game in Steam.")
+                        .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                if let bottle = bottles.first {
+                    Button("Open bottle") { selectedBottle = bottle.url }
+                } else {
+                    Button(needsWine ? "Set up Wine" : "New bottle", action: addWindowsApp)
+                        .controlSize(.large).accessibilityIdentifier("library.wine")
+                }
             }
+            .padding(16)
+            .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 18))
         }
     }
 }

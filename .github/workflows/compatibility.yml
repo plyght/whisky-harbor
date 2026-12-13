@@ -21,6 +21,8 @@ jobs:
           persist-credentials: false
       - name: Test game and runtime setup with temporary Steam files
         run: python3 scripts/test/steam-fex-eac.py -v
+      - name: Test optional shared library registration
+        run: python3 scripts/test/steam-share-library.py -v
       - name: Verify Steam waits for readiness and receives the game ID once
         run: bash scripts/test/steam-launch-app.sh
   host:

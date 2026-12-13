@@ -8,7 +8,7 @@ permissions:
   contents: read
 concurrency:
   group: harbor-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   mac:
     runs-on: macos-26
@@ -33,7 +33,7 @@ jobs:
           if-no-files-found: error
       - name: Exercise onboarding and capture the app window
         run: |
-          xcodebuild -project Whisky.xcodeproj -scheme Whisky -configuration Debug \
+          xcodebuild -project Whisky.xcodeproj -scheme Whisky -configuration Release \
             -destination 'platform=macOS,arch=arm64' -derivedDataPath build/HarborDerived \
             -only-testing:WhiskyUITests/WhiskyUITests/testHarborFirstLaunch \
             -resultBundlePath build/HarborUI.xcresult \

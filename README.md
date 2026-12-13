@@ -7,10 +7,22 @@ A native SwiftUI game library for Apple silicon. Open Windows software in a Wine
 ## Getting started
 
 1. Download the Apple silicon build from a successful [Actions run](https://github.com/plyght/whisky-harbor/actions/workflows/harbor.yml), or build locally. Copy **Whisky Harbor.app** into Applications. The development build is ad-hoc signed and has no Apple notarization.
-2. Select **SteamOS → Get HarborPlay**. Review the [publisher’s release](https://github.com/Bil0000/harborplay/releases/tag/v2.0.2). The app verifies the 2.0.2 disk image against a pinned SHA-256 before opening it. Install the separate HarborPlay app in Applications. It is also ad-hoc signed. Only install software you trust.
+2. Select **Set up HarborPlay** in the library. Review the [publisher’s release](https://github.com/Bil0000/harborplay/releases/tag/v2.0.2). The app verifies the 2.0.2 disk image against a pinned SHA-256 before opening it. Install the separate HarborPlay app in Applications. It is also ad-hoc signed. Only install software you trust.
 3. Return to Whisky Harbor. Select **Set up SteamOS**, create a disk and sign into Steam in HarborPlay. Allow about 20 GB for the system plus game storage. Wine and Rosetta setup are independent. SteamOS requires at least 16 GB RAM and macOS 15. Use macOS 26 or later for the faster graphics path.
-4. Install the game from Steam in the guest. Leave Experimental game support enabled for compatible Easy Anti-Cheat titles. A Wine bottle’s game files do not automatically transfer to this disk.
-5. With HarborPlay quit, **Play in SteamOS** requests the game by Steam app ID at boot. If the VM is running, switch to it and use Steam’s Play button. Select **Change game** to save another ID. From the Wine library, right-click a Steam game for **Open in SteamOS**.
+4. Choose a game in Steam. If you already have files, see shared storage below. Leave Experimental game support enabled for compatible Easy Anti-Cheat titles. A Wine bottle’s game files do not automatically transfer to this disk.
+5. With HarborPlay quit, **Play** requests the game by Steam app ID at boot. If the VM is running, switch to it and use Steam’s Play button. Select **Change game** to save another ID. From the Wine library, right-click a Steam game for **Play with HarborPlay**.
+
+## One library
+
+Ordinary games use Wine directly. No VM runs in the background for Wine. The featured Steam game uses HarborPlay only on demand. The first screen offers both choices. Wine setup is optional.
+
+To reuse an APFS Steam library, quit other Steam clients. In HarborPlay → Settings → Advanced, choose the parent of `SteamLibrary` as **Shared folder**, enable **Use as a Steam library**, and restart HarborPlay. The guest and Whisky Harbor can discover `SteamLibrary/steamapps`. Steam may verify or update platform-specific files. A default Wine bottle is not automatically shared. This fork only reads shared app manifests and never moves game folders.
+
+**Sharing is optional.** HarborPlay warns that virtio-fs does not guarantee confinement to the chosen folder. Guest root may read other files available to your Mac account. Only enable it with a trusted guest.
+
+## What was tested
+
+[Compatibility CI](https://github.com/plyght/whisky-harbor/actions/workflows/compatibility.yml) checks the pinned HarborPlay 2.0.2 release on macOS and its Steam setup scripts with synthetic fixtures on Linux. It does not authenticate a protected session. The GitHub-hosted Mac is a VM, so HarborPlay cannot boot its guest there. [Epic’s official client/server sample](https://dev.epicgames.com/docs/epic-online-services/trust-and-safety/anti-cheat-interfaces/anti-cheat-samples) requires an EAC-enabled EOS product. A native macOS sample alone would not exercise this Proton route.
 
 ## Build and test
 

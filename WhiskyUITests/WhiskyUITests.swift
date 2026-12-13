@@ -24,6 +24,7 @@ final class WhiskyUITests: WhiskyUITestCase {
         let change = require(app.buttons["harbor.changeGame"], "game selector", timeout: 15)
         require(app.buttons["harbor.primary"], "SteamOS action")
         require(app.staticTexts["BODYCAM"], "default game")
+        require(app.buttons["library.wine"], "Wine setup in the library")
         let screenshot = XCTAttachment(screenshot: window.screenshot())
         screenshot.name = "Whisky Harbor"
         screenshot.lifetime = .keepAlways

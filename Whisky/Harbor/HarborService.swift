@@ -2,12 +2,15 @@
 import AppKit
 import CryptoKit
 import Foundation
+import WhiskyKit
 
 enum HarborService {
     struct Snapshot: Sendable {
         var plan: HarborPlan
         var application: URL?
         var freeGB: Int64?
+        var sharedGames: [Int: String] = [:]
+        var sharing = false
     }
 
     /// Only discover installed copies. The release is ad-hoc signed, so a
@@ -40,11 +43,27 @@ enum HarborService {
         #else
         let silicon = false
         #endif
-        return Snapshot(
+        var snapshot = Snapshot(
             plan: HarborPlan(silicon: silicon, memory: ProcessInfo.processInfo.physicalMemory,
                              version: version, running: false, hasDisk: (size ?? 0) > 0),
             application: found, freeGB: storage?.volumeAvailableCapacityForImportantUsage.map { $0 / 1_000_000_000 }
         )
+        // Read only manifests in the shared library the user enabled in HarborPlay.
+        // Never register, move, write or automatically share a Wine prefix.
+        if let path = prefs?["sharedFolder"] as? String, !path.isEmpty,
+           (prefs?["sharedLibrary"] as? Bool) != false {
+            snapshot.sharing = true
+            let apps = URL(fileURLWithPath: path).appending(path: "SteamLibrary/steamapps")
+            let files = (try? fm.contentsOfDirectory(at: apps, includingPropertiesForKeys: nil)) ?? []
+            for url in files where url.lastPathComponent.hasPrefix("appmanifest_") && url.pathExtension == "acf" {
+                guard let game = SteamAppManifest(contentsOf: url), game.isFullyInstalled,
+                      !game.installDir.contains("/"), ![".", "..", ""].contains(game.installDir),
+                      fm.fileExists(atPath: apps.appending(path: "common").appending(path: game.installDir).path)
+                else { continue }
+                snapshot.sharedGames[game.appId] = game.name
+            }
+        }
+        return snapshot
     }
 
     enum Failure: LocalizedError {

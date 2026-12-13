@@ -26,8 +26,6 @@ struct ContentView: View {
     @EnvironmentObject var bottleVM: BottleVM
     @Binding var showSetup: Bool
 
-    static let steamOS = URL(string: "whisky-harbor://steamos")!
-    @AppStorage("harbor.game.id") var harborGame = String(HarborPlan.bodycam)
     @State var selected: URL?
     @State var needsWine = false
     @State var showBottleCreation: Bool = false
@@ -214,9 +212,8 @@ struct ContentView: View {
 
             // A new SteamOS user can get started without Wine or Rosetta.
             // Existing bottle users still land in their library.
-            if bottleVM.countActive() == 0 && selected == nil { selected = Self.steamOS }
-            guard !WhiskyApp.isUITesting else { return }
             needsWine = !WhiskyWineInstaller.isWhiskyWineInstalled() || !Rosetta2.isRosettaInstalled
+            guard !WhiskyApp.isUITesting else { return }
             if needsWine {
                 if bottleVM.countActive() > 0 { showSetup = true }
                 return

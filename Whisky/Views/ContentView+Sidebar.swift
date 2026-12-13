@@ -29,9 +29,6 @@ extension ContentView {
             List(selection: $selected) {
                 Section {
                     libraryRow
-                    Label("SteamOS", systemImage: "gamecontroller")
-                        .tag(Self.steamOS)
-                        .accessibilityIdentifier("sidebar.steamOS")
                 }
                 // A bottle is a Wine prefix, so it belongs under a heading rather
                 // than being the whole sidebar. With one bottle this is the row
@@ -117,32 +114,15 @@ extension ContentView {
 
     @ViewBuilder
     var detail: some View {
-        if selected == Self.steamOS {
-            HarborView(gameID: $harborGame, refresh: $triggerRefresh)
-        } else if let bottle = selected {
+        if let bottle = selected {
             if let bottle = bottleVM.bottles.first(where: { $0.url == bottle }) {
                 BottleView(bottle: bottle)
                     .disabled(bottle.inFlight)
                     .id(bottle.url)
             }
-        } else if bottleVM.countActive() > 0 {
-            LibraryView(selectedBottle: $selected, refresh: $triggerRefresh) { id in
-                harborGame = String(id)
-                selected = Self.steamOS
-            }
-        } else {
-            if bottleVM.bottles.isEmpty || bottleVM.countActive() == 0, bottlesLoaded {
-                ContentUnavailableView {
-                    Label("Your library", systemImage: "square.grid.2x2")
-                } description: {
-                    Text("Use a Wine bottle for Windows apps or open SteamOS for Steam games.")
-                } actions: {
-                    Button(needsWine ? "Set up Wine" : "Create bottle") {
-                        if needsWine { showSetup = true } else { showBottleCreation = true }
-                    }
-                    .buttonStyle(.borderedProminent)
-                    Button("Open SteamOS") { selected = Self.steamOS }
-                }
+        } else if bottlesLoaded {
+            LibraryView(selectedBottle: $selected, refresh: $triggerRefresh, needsWine: needsWine) {
+                if needsWine { showSetup = true } else { showBottleCreation = true }
             }
         }
     }

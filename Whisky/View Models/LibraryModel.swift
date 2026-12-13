@@ -331,6 +331,11 @@ extension LibraryModel {
         return made
     }
 
+    func clearLibrary() {
+        stopTracking()
+        rows = []
+    }
+
     /// Stops every poller. Called when the library leaves the screen.
     func stopTracking() {
         reloadGeneration += 1

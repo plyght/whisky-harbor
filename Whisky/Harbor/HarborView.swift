@@ -9,33 +9,47 @@ struct HarborView: View {
     @State private var edit = false
     @State private var draft = ""
     @State private var confirmDownload = false
+    @State private var details = false
 
     private var bodycam: Bool { HarborPlan.appID(gameID) == UInt32(HarborPlan.bodycam) }
-    private var title: String { bodycam ? "BODYCAM" : "Steam #\(gameID)" }
+    private var title: String {
+        if bodycam { return "BODYCAM" }
+        if let id = Int(gameID), let name = session.snapshot?.sharedGames[id] { return name }
+        return "Steam #\(gameID)"
+    }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                if let snapshot = session.snapshot {
-                    let action = snapshot.plan.action(for: gameID)
-                    banner(action)
-                    if let message = session.message {
-                        Label(message, systemImage: "info.circle").foregroundStyle(.secondary)
-                    }
-                    if let failure = session.failure {
-                        Label(failure, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
-                    }
-                    overview(snapshot, action)
-                    guidance(snapshot.plan)
-                } else {
-                    ProgressView().frame(maxWidth: .infinity, minHeight: 250)
+        VStack(alignment: .leading, spacing: 12) {
+            if let snapshot = session.snapshot {
+                let action = snapshot.plan.action(for: gameID)
+                banner(action)
+                if let message = session.message {
+                    Label(message, systemImage: "info.circle").foregroundStyle(.secondary)
                 }
+                if let failure = session.failure {
+                    Label(failure, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                }
+                DisclosureGroup(isExpanded: $details) {
+                    VStack(alignment: .leading, spacing: 16) {
+                        overview(snapshot, action)
+                        guidance(snapshot.plan)
+                    }.padding(14)
+                } label: {
+                    Text(snapshot.sharing ? "HarborPlay  ·  Library sharing enabled" : "HarborPlay setup & storage")
+                        .font(.callout.weight(.medium))
+                }
+                .padding(.horizontal, 6)
+                if !snapshot.sharedGames.isEmpty {
+                    sharedLibrary(snapshot.sharedGames)
+                }
+            } else {
+                ProgressView().frame(maxWidth: .infinity, minHeight: 242)
             }
-            .frame(maxWidth: 940, alignment: .leading)
-            .padding(24)
-            .frame(maxWidth: .infinity)
         }
-        .navigationTitle("SteamOS")
+        .onChange(of: gameID) {
+            session.message = nil
+            session.failure = nil
+        }
         .task(id: refresh) { await session.refresh() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             Task { await session.refresh() }
@@ -58,20 +72,20 @@ struct HarborView: View {
 
     private func buttonName(_ action: HarborPlan.Action) -> String {
         switch action {
-        case .unsupported: "Unsupported Mac"
-        case .install: "Get HarborPlay"
+        case .unsupported: "Requires 16 GB on Apple silicon"
+        case .install: "Set up HarborPlay"
         case .update: "Update HarborPlay"
         case .resume: "Return to SteamOS"
         case .setup: "Set up SteamOS"
         case .invalidID: "Choose a game"
-        case .launch: "Play in SteamOS"
+        case .launch: "Play"
         }
     }
 
     private func banner(_ action: HarborPlan.Action) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Label("STEAM  /  PROTON", systemImage: "gamecontroller.fill")
+                Label("STEAM   /   HARBORPLAY", systemImage: "gamecontroller.fill")
                     .font(.caption.bold()).tracking(1.4)
                 Spacer()
                 Button {
@@ -88,7 +102,7 @@ struct HarborView: View {
                 .font(.system(size: 44, weight: .black, design: .rounded))
                 .tracking(1.5).lineLimit(1).minimumScaleFactor(0.54)
             if bodycam {
-                Text("Easy Anti-Cheat  ·  Tested by HarborPlay")
+                Text("Easy Anti-Cheat  ·  SteamOS via HarborPlay")
                     .font(.callout.weight(.medium))
             }
             HStack(spacing: 12) {
@@ -155,10 +169,14 @@ struct HarborView: View {
                 step("1", "Install HarborPlay in Applications", "Return to Whisky and select Set up SteamOS. You can skip the Wine download.")
                 step("2", "Create a disk", "Choose Create New Disk in HarborPlay, then sign in to Steam inside the new window.")
             }
-            step(plan.hasDisk ? "1" : "3", "Install \(title) in Steam",
-                 "The VM has its own library. Leave Experimental game support on for supported Easy Anti-Cheat games.")
+            step(plan.hasDisk ? "1" : "3", "Select \(title) in Steam",
+                 "Use your shared library or install the game once inside SteamOS. Leave Experimental game support on for supported games.")
+            Text("To reuse files, choose the folder containing SteamLibrary in HarborPlay → Settings → Advanced → Shared folder. Enable Use as a Steam library and restart HarborPlay. Use APFS and quit other Steam clients first. Steam may update files.")
+                .foregroundStyle(.secondary)
+            Text("Only enable sharing with a guest you trust. Its administrator may be able to read other files accessible to your Mac account.")
+                .font(.caption).foregroundStyle(.secondary)
             if plan.hasDisk {
-                step("2", "Start a game", "Play in SteamOS sends the game ID at boot. If Steam is already open, use Play in its library.")
+                step("2", "Start a game", "Play sends the game ID at boot. If Steam is already open, use Play in its library.")
             }
             Text("Compatibility depends on the game and its current anti-cheat policy. Some games refuse virtual machines.")
                 .font(.caption).foregroundStyle(.secondary)
@@ -174,6 +192,30 @@ struct HarborView: View {
                 Text(note).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+
+    private func sharedLibrary(_ games: [Int: String]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Shared Steam games").font(.title3.bold())
+            ForEach(games.keys.sorted(), id: \.self) { id in
+                HStack {
+                    Image(systemName: "gamecontroller").foregroundStyle(.secondary)
+                    Text(games[id] ?? String(id))
+                    Spacer()
+                    Button("Play") {
+                        gameID = String(id)
+                        if let plan = session.snapshot?.plan {
+                            let action = plan.action(for: String(id))
+                            switch action {
+                            case .launch, .resume:
+                                Task { await session.perform(String(id), expected: action) }
+                            default: details = true
+                            }
+                        }
+                    }.disabled(session.busy)
+                }
+            }
+        }.padding(.top, 8)
     }
 
     private var editor: some View {
