@@ -25,21 +25,23 @@ struct HarborPlan: Equatable, Sendable {
     }
 
     enum Action: Equatable {
-        case unsupported, unavailable, resume, setup, invalidID, launch(UInt32)
+        case unsupported, unavailable, resume, setup, invalidID, launch(UInt32), localGames, quitRequired
         var arguments: [String]? {
             switch self {
             case .setup: []
+            case .localGames: LocalGames.standard.arguments
             case let .launch(id): ["--launch-app", String(id)]
             default: nil
             }
         }
     }
 
-    func action(for input: String) -> Action {
+    func action(for input: String, local: Bool = false) -> Action {
         guard silicon, memory >= Self.ramFloor else { return .unsupported }
-        if running { return .resume }
+        if running { return local ? .quitRequired : .resume }
         guard let version else { return .unavailable }
         guard version.compare(Self.minimumVersion, options: .numeric) != .orderedAscending else { return .unavailable }
+        if local { return .localGames }
         guard hasDisk else { return .setup }
         guard let id = Self.appID(input) else { return .invalidID }
         return .launch(id)

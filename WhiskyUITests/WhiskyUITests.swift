@@ -32,6 +32,16 @@ final class WhiskyUITests: WhiskyUITestCase {
         screenshot.lifetime = .keepAlways
         add(screenshot)
         menu.click()
+        require(app.menuItems["Install Local Game…"], "local games").click()
+        let picker = require(app.buttons["Choose File or Folder…"], "local game picker")
+        require(app.buttons["Open in HarborPlay"], "local game launch")
+        let local = XCTAttachment(screenshot: window.screenshot())
+        local.name = "Local Games"
+        local.lifetime = .keepAlways
+        add(local)
+        require(app.buttons["local.close"], "close local games").click()
+        XCTAssertTrue(picker.waitForNonExistence(timeout: 5))
+        menu.click()
         require(app.menuItems["Choose Game…"], "game selector").click()
         let field = require(app.textFields["harbor.appID"], "Steam app ID")
         field.click()

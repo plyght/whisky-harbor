@@ -17,6 +17,7 @@ struct HarborControls: ViewModifier {
     @State private var edit = false
     @State private var draft = ""
     @State private var details = false
+    @State private var localGames = false
 
     private var title: String {
         if gameID == String(HarborPlan.bodycam) { return "BODYCAM" }
@@ -33,6 +34,7 @@ struct HarborControls: ViewModifier {
                         if session.snapshot?.plan.hasDisk == true && session.snapshot?.plan.running == false {
                             Button("Play \(title)") { run(gameID) }
                         }
+                        Button("Install Local Game…") { localGames = true }
                         Button("Choose Game…") {
                             draft = gameID
                             edit = true
@@ -62,6 +64,9 @@ struct HarborControls: ViewModifier {
                 Task { await session.refresh() }
             }
             .sheet(isPresented: $edit) { editor }
+            .sheet(isPresented: $localGames) {
+                LocalGameSheet(session: session)
+            }
             .sheet(isPresented: $details) { storage }
             .alert("HarborPlay", isPresented: Binding(
                 get: { session.failure != nil },

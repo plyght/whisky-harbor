@@ -103,6 +103,8 @@
 		71BCEDD044DA937861EA30A8 /* HarborPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71BCEDD044DA937861EA30A9 /* HarborPlan.swift */; };
 		71BCEDD044DA937861EA31A8 /* HarborService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71BCEDD044DA937861EA31A9 /* HarborService.swift */; };
 		71BCEDD044DA937861EA33A8 /* HarborView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71BCEDD044DA937861EA33A9 /* HarborView.swift */; };
+		71BCEDD044DA937861EA34A8 /* LocalGames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71BCEDD044DA937861EA34A9 /* LocalGames.swift */; };
+		71BCEDD044DA937861EA35A8 /* LocalGameSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71BCEDD044DA937861EA35A9 /* LocalGameSheet.swift */; };
 		C1A2B3C4E5F60601A9B0F1D8 /* LibraryCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A2B3C4E5F60601A9B0F1D9 /* LibraryCard.swift */; };
 		C1A2B3C4E5F60601A9B0D1D8 /* DiscordConfigSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A2B3C4E5F60601A9B0D1D9 /* DiscordConfigSection.swift */; };
 		C1A2B3C4E5F60601A9B0C2D0 /* AudioTroubleshootingWizardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A2B3C4E5F60601A9B0C2D1 /* AudioTroubleshootingWizardView.swift */; };
@@ -312,6 +314,8 @@
 		71BCEDD044DA937861EA30A9 /* HarborPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HarborPlan.swift; path = Whisky/Harbor/HarborPlan.swift; sourceTree = SOURCE_ROOT; };
 		71BCEDD044DA937861EA31A9 /* HarborService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HarborService.swift; path = Whisky/Harbor/HarborService.swift; sourceTree = SOURCE_ROOT; };
 		71BCEDD044DA937861EA33A9 /* HarborView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HarborView.swift; path = Whisky/Harbor/HarborView.swift; sourceTree = SOURCE_ROOT; };
+		71BCEDD044DA937861EA34A9 /* LocalGames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LocalGames.swift; path = Whisky/Harbor/LocalGames.swift; sourceTree = SOURCE_ROOT; };
+		71BCEDD044DA937861EA35A9 /* LocalGameSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LocalGameSheet.swift; path = Whisky/Harbor/LocalGameSheet.swift; sourceTree = SOURCE_ROOT; };
 		C1A2B3C4E5F60601A9B0F1D9 /* LibraryCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LibraryCard.swift; path = Whisky/Views/Library/LibraryCard.swift; sourceTree = SOURCE_ROOT; };
 		C1A2B3C4E5F60601A9B0D1D9 /* DiscordConfigSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscordConfigSection.swift; sourceTree = "<group>"; };
 		C1A2B3C4E5F60601A9B0C2D1 /* AudioTroubleshootingWizardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioTroubleshootingWizardView.swift; sourceTree = "<group>"; };
@@ -479,6 +483,8 @@
 				71BCEDD044DA937861EA30A9 /* HarborPlan.swift */,
 				71BCEDD044DA937861EA31A9 /* HarborService.swift */,
 				71BCEDD044DA937861EA33A9 /* HarborView.swift */,
+				71BCEDD044DA937861EA34A9 /* LocalGames.swift */,
+				71BCEDD044DA937861EA35A9 /* LocalGameSheet.swift */,
 				C1A2B3C4E5F60601A9B0F1D9 /* LibraryCard.swift */,
 				C1A2B3C4E5F60601A9B0D1D9 /* DiscordConfigSection.swift */,
 				6E40498029CCA8B0006E3F1B /* BottleView.swift */,
@@ -1126,6 +1132,8 @@
 				71BCEDD044DA937861EA30A8 /* HarborPlan.swift in Sources */,
 				71BCEDD044DA937861EA31A8 /* HarborService.swift in Sources */,
 				71BCEDD044DA937861EA33A8 /* HarborView.swift in Sources */,
+				71BCEDD044DA937861EA34A8 /* LocalGames.swift in Sources */,
+				71BCEDD044DA937861EA35A8 /* LocalGameSheet.swift in Sources */,
 				C1A2B3C4E5F60601A9B0F1D8 /* LibraryCard.swift in Sources */,
 				C1A2B3C4E5F60601A9B0D1D8 /* DiscordConfigSection.swift in Sources */,
 				C1A2B3C4E5F60601A9B0C2D0 /* AudioTroubleshootingWizardView.swift in Sources */,

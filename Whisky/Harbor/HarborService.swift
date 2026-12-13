@@ -81,13 +81,13 @@ final class HarborSession: ObservableObject {
             .first { !$0.isTerminated }
     }
 
-    func launch(_ input: String, steamOnly: Bool = false) async {
+    func launch(_ input: String, steamOnly: Bool = false, local: Bool = false) async {
         guard !busy else { return }
         busy = true
         defer { busy = false }
         failure = nil
         let current = await refresh()
-        let action = current.plan.action(for: input)
+        let action = current.plan.action(for: input, local: local)
         switch action {
         case .unsupported:
             failure = "HarborPlay needs Apple silicon and at least 16 GB of memory."
@@ -97,14 +97,20 @@ final class HarborSession: ObservableObject {
             failure = "Choose a valid Steam app ID."
         case .resume:
             _ = running?.activate(options: [])
-        case .setup, .launch:
+        case .quitRequired:
+            failure = LocalGames.Problem.running.localizedDescription
+        case .setup, .launch, .localGames:
+            if action == .localGames && !LocalGames.standard.hasImports {
+                failure = LocalGames.Problem.missing.localizedDescription
+                return
+            }
             guard let target = current.application, let args = action.arguments else {
                 failure = "The bundled engine could not be located."
                 return
             }
             let config = NSWorkspace.OpenConfiguration()
             config.createsNewApplicationInstance = false
-            config.arguments = steamOnly ? [] : args
+            config.arguments = steamOnly && !local ? [] : args
             do {
                 _ = try await NSWorkspace.shared.openApplication(at: target, configuration: config)
                 await refresh()
