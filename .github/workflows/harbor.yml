@@ -2,7 +2,7 @@ name: Whisky Harbor
 on:
   push:
     branches: [main]
-    paths-ignore: [".github/workflows/**", "**.md"]
+    paths-ignore: [".github/workflows/**", "**.md", "images/**"]
   workflow_dispatch:
 permissions:
   contents: read
