@@ -21,15 +21,18 @@ import XCTest
 final class WhiskyUITests: WhiskyUITestCase {
     func testHarborFirstLaunch() {
         let window = require(app.windows.firstMatch, "main window", timeout: 20)
-        let change = require(app.buttons["harbor.changeGame"], "game selector", timeout: 15)
-        require(app.buttons["harbor.primary"], "SteamOS action")
-        require(app.staticTexts["BODYCAM"], "default game")
-        require(app.buttons["library.wine"], "Wine setup in the library")
+        let menu = require(app.descendants(matching: .any)["harbor.menu"].firstMatch, "HarborPlay toolbar", timeout: 15)
+        require(app.buttons["harbor.primary"], "HarborPlay setup")
+        require(app.buttons["library.wine"], "Wine setup")
+        XCTAssertFalse(app.staticTexts["BODYCAM"].exists)
+        XCTAssertFalse(app.staticTexts["Games & apps"].exists)
+        XCTAssertFalse(app.staticTexts["Bottles"].exists)
         let screenshot = XCTAttachment(screenshot: window.screenshot())
         screenshot.name = "Whisky Harbor"
         screenshot.lifetime = .keepAlways
         add(screenshot)
-        change.click()
+        menu.click()
+        require(app.menuItems["Choose Game…"], "game selector").click()
         let field = require(app.textFields["harbor.appID"], "Steam app ID")
         field.click()
         field.typeKey("a", modifierFlags: .command)
@@ -38,7 +41,8 @@ final class WhiskyUITests: WhiskyUITestCase {
         app.buttons["Use BODYCAM"].click()
         XCTAssertTrue(app.buttons["Choose"].isEnabled)
         app.buttons["Choose"].click()
-        require(app.staticTexts["BODYCAM"], "selection saved")
+        XCTAssertTrue(field.waitForNonExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["BODYCAM"].exists)
     }
 
     func testAppLaunchesAndShowsBottleDetail() throws {

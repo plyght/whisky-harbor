@@ -24,60 +24,76 @@ import WhiskyKit
 // MARK: - Sidebar & Detail
 
 extension ContentView {
+    private enum SidebarItem: Hashable {
+        case library
+        case bottle(URL)
+    }
+
+    private var sidebarSelection: Binding<SidebarItem?> {
+        Binding(get: { selected.map(SidebarItem.bottle) ?? .library }, set: { item in
+            switch item {
+            case .library: selected = nil
+            case let .bottle(url): selected = url
+            case nil: break
+            }
+        })
+    }
+
     var sidebar: some View {
         ScrollViewReader { proxy in
-            List(selection: $selected) {
-                Section {
-                    libraryRow
-                }
-                // A bottle is a Wine prefix, so it belongs under a heading rather
-                // than being the whole sidebar. With one bottle this is the row
-                // that reaches its config; with several it is also the switcher.
-                Section("sidebar.bottles") {
-                    ForEach(sortedBottles) { bottle in
-                        Group {
-                            if bottle.inFlight {
-                                HStack {
-                                    Text(bottle.settings.name)
-                                    Spacer()
-                                    ProgressView().controlSize(.small)
-                                }
-                                .opacity(0.5)
-                            } else if !bottle.isAvailable {
-                                HStack {
-                                    Image(systemName: "exclamationmark.triangle.fill")
-                                        .foregroundStyle(.orange)
-                                        .font(.caption)
-                                    Text(bottle.settings.name)
-                                    Spacer()
-                                    Button {
-                                        // Only deregisters, which cannot fail.
-                                        Task { try? await bottle.remove(delete: false) }
-                                    } label: {
-                                        Image(systemName: "xmark.circle")
-                                            .foregroundStyle(.secondary)
+            List(selection: sidebarSelection) {
+                Label("library.title", systemImage: "square.grid.2x2")
+                    .tag(SidebarItem.library)
+                    .accessibilityIdentifier("sidebar.library")
+                if !bottleVM.bottles.isEmpty {
+                    Section("sidebar.bottles") {
+                        ForEach(sortedBottles) { bottle in
+                            Group {
+                                if bottle.inFlight {
+                                    HStack {
+                                        Text(bottle.settings.name)
+                                        Spacer()
+                                        ProgressView().controlSize(.small)
                                     }
-                                    .buttonStyle(.plain)
-                                    .help("button.removeFromList.help")
+                                    .opacity(0.5)
+                                } else if !bottle.isAvailable {
+                                    HStack {
+                                        Image(systemName: "exclamationmark.triangle.fill")
+                                            .foregroundStyle(.orange)
+                                            .font(.caption)
+                                        Text(bottle.settings.name)
+                                        Spacer()
+                                        Button {
+                                            // Only deregisters, which cannot fail.
+                                            Task { try? await bottle.remove(delete: false) }
+                                        } label: {
+                                            Image(systemName: "xmark.circle")
+                                                .foregroundStyle(.secondary)
+                                        }
+                                        .buttonStyle(.plain)
+                                        .help("button.removeFromList.help")
+                                    }
+                                    .opacity(0.6)
+                                    .selectionDisabled(true)
+                                } else {
+                                    BottleListEntry(
+                                        bottle: bottle,
+                                        selected: $selected,
+                                        refresh: $triggerRefresh,
+                                        toast: $toast
+                                    )
+                                    .accessibilityIdentifier("sidebar.bottle")
                                 }
-                                .opacity(0.6)
-                                .selectionDisabled(true)
-                            } else {
-                                BottleListEntry(
-                                    bottle: bottle,
-                                    selected: $selected,
-                                    refresh: $triggerRefresh,
-                                    toast: $toast
-                                )
-                                .accessibilityIdentifier("sidebar.bottle")
                             }
+                            .tag(SidebarItem.bottle(bottle.url))
+                            .id(bottle.url)
                         }
-                        .id(bottle.url)
                     }
                 }
             }
             .animation(.default, value: bottleVM.bottles)
             .listStyle(.sidebar)
+            .navigationSplitViewColumnWidth(min: 176, ideal: 204, max: 320)
             .accessibilityIdentifier("bottleSidebar")
             // No search field here. The library has one, and two fields forty
             // points apart searching different things (bottles here, programs
@@ -91,25 +107,6 @@ extension ContentView {
                 }
             }
         }
-    }
-
-    /// Selecting nothing means the library, not an empty pane: the library is
-    /// the home screen, and a person who has not picked a bottle has not made a
-    /// mistake.
-    var libraryRow: some View {
-        Button {
-            selected = nil
-        } label: {
-            Label("library.title", systemImage: "square.grid.2x2")
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .listRowBackground(
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(selected == nil ? AnyShapeStyle(.selection) : AnyShapeStyle(.clear))
-        )
-        .accessibilityIdentifier("sidebar.library")
     }
 
     @ViewBuilder

@@ -2,9 +2,9 @@ import Foundation
 
 var p = HarborPlan(silicon: true, memory: 16 << 30, version: nil, running: false, hasDisk: false)
 let id = String(HarborPlan.bodycam)
-precondition(p.action(for: id) == .install)
+precondition(p.action(for: id) == .unavailable)
 p.version = "2.0.1"
-precondition(p.action(for: id) == .update)
+precondition(p.action(for: id) == .unavailable)
 p.version = "2.0.2"
 precondition(p.action(for: id).arguments == [])
 p.hasDisk = true

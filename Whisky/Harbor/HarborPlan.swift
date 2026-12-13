@@ -8,8 +8,6 @@ struct HarborPlan: Equatable, Sendable {
     static let bodycam = 2_406_770
     static let minimumVersion = "2.0.2"
     static let ramFloor: UInt64 = 16 << 30
-    static let imageDigest = "412504156bcbef12a54f8450aeab6d48f5d82049775cd817f96986c2a1b50777"
-    static let download = URL(string: "https://github.com/Bil0000/harborplay/releases/download/v2.0.2/HarborPlay-2.0.2.dmg")!
     static let releases = URL(string: "https://github.com/Bil0000/harborplay/releases/tag/v2.0.2")!
 
     var silicon: Bool
@@ -27,7 +25,7 @@ struct HarborPlan: Equatable, Sendable {
     }
 
     enum Action: Equatable {
-        case unsupported, install, update, resume, setup, invalidID, launch(UInt32)
+        case unsupported, unavailable, resume, setup, invalidID, launch(UInt32)
         var arguments: [String]? {
             switch self {
             case .setup: []
@@ -40,8 +38,8 @@ struct HarborPlan: Equatable, Sendable {
     func action(for input: String) -> Action {
         guard silicon, memory >= Self.ramFloor else { return .unsupported }
         if running { return .resume }
-        guard let version else { return .install }
-        guard version.compare(Self.minimumVersion, options: .numeric) != .orderedAscending else { return .update }
+        guard let version else { return .unavailable }
+        guard version.compare(Self.minimumVersion, options: .numeric) != .orderedAscending else { return .unavailable }
         guard hasDisk else { return .setup }
         guard let id = Self.appID(input) else { return .invalidID }
         return .launch(id)

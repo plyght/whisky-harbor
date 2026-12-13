@@ -31,9 +31,16 @@ jobs:
             build/harbor/Whisky-Harbor-arm64.zip
             build/harbor/SHA256SUMS
           if-no-files-found: error
+  interface:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - name: Exercise onboarding and capture the app window
         run: |
-          xcodebuild -project Whisky.xcodeproj -scheme Whisky -configuration Release \
+          xcodebuild -project Whisky.xcodeproj -scheme Whisky -configuration Debug \
             -destination 'platform=macOS,arch=arm64' -derivedDataPath build/HarborDerived \
             -only-testing:WhiskyUITests/WhiskyUITests/testHarborFirstLaunch \
             -resultBundlePath build/HarborUI.xcresult \
@@ -50,3 +57,16 @@ jobs:
           name: Harbor-screenshots
           path: build/shots/
           if-no-files-found: warn
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify corresponding sources for bundled GPL and LGPL components
+        run: |
+          curl -fsSL --retry 3 https://github.com/Bil0000/harborplay/releases/download/v2.0.2/HarborPlay-2.0.2-gpl-sources.tar -o HarborPlay-2.0.2-gpl-sources.tar
+          echo '649991f0b636edb8e7e9401599fcc6f8b7185244a1c1582ba9d7c3edb650ac08  HarborPlay-2.0.2-gpl-sources.tar' | sha256sum -c -
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HarborPlay-corresponding-sources
+          compression-level: 0
+          path: HarborPlay-2.0.2-gpl-sources.tar

@@ -102,7 +102,6 @@
 		C1A2B3C4E5F60601A9B0F2D8 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A2B3C4E5F60601A9B0F2D9 /* LibraryView.swift */; };
 		71BCEDD044DA937861EA30A8 /* HarborPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71BCEDD044DA937861EA30A9 /* HarborPlan.swift */; };
 		71BCEDD044DA937861EA31A8 /* HarborService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71BCEDD044DA937861EA31A9 /* HarborService.swift */; };
-		71BCEDD044DA937861EA32A8 /* HarborLandscape.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71BCEDD044DA937861EA32A9 /* HarborLandscape.swift */; };
 		71BCEDD044DA937861EA33A8 /* HarborView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71BCEDD044DA937861EA33A9 /* HarborView.swift */; };
 		C1A2B3C4E5F60601A9B0F1D8 /* LibraryCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A2B3C4E5F60601A9B0F1D9 /* LibraryCard.swift */; };
 		C1A2B3C4E5F60601A9B0D1D8 /* DiscordConfigSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A2B3C4E5F60601A9B0D1D9 /* DiscordConfigSection.swift */; };
@@ -312,7 +311,6 @@
 		C1A2B3C4E5F60601A9B0F2D9 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LibraryView.swift; path = Whisky/Views/Library/LibraryView.swift; sourceTree = SOURCE_ROOT; };
 		71BCEDD044DA937861EA30A9 /* HarborPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HarborPlan.swift; path = Whisky/Harbor/HarborPlan.swift; sourceTree = SOURCE_ROOT; };
 		71BCEDD044DA937861EA31A9 /* HarborService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HarborService.swift; path = Whisky/Harbor/HarborService.swift; sourceTree = SOURCE_ROOT; };
-		71BCEDD044DA937861EA32A9 /* HarborLandscape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HarborLandscape.swift; path = Whisky/Harbor/HarborLandscape.swift; sourceTree = SOURCE_ROOT; };
 		71BCEDD044DA937861EA33A9 /* HarborView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HarborView.swift; path = Whisky/Harbor/HarborView.swift; sourceTree = SOURCE_ROOT; };
 		C1A2B3C4E5F60601A9B0F1D9 /* LibraryCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LibraryCard.swift; path = Whisky/Views/Library/LibraryCard.swift; sourceTree = SOURCE_ROOT; };
 		C1A2B3C4E5F60601A9B0D1D9 /* DiscordConfigSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscordConfigSection.swift; sourceTree = "<group>"; };
@@ -480,7 +478,6 @@
 				C1A2B3C4E5F60601A9B0F2D9 /* LibraryView.swift */,
 				71BCEDD044DA937861EA30A9 /* HarborPlan.swift */,
 				71BCEDD044DA937861EA31A9 /* HarborService.swift */,
-				71BCEDD044DA937861EA32A9 /* HarborLandscape.swift */,
 				71BCEDD044DA937861EA33A9 /* HarborView.swift */,
 				C1A2B3C4E5F60601A9B0F1D9 /* LibraryCard.swift */,
 				C1A2B3C4E5F60601A9B0D1D9 /* DiscordConfigSection.swift */,
@@ -794,6 +791,7 @@
 				6E50D98129CD0EAF008C39F6 /* SwiftLint */,
 				6E95F66C2AB3EF2F00D585D1 /* Embed WhiskyCmd */,
 				6EFDF65A2AAE2DA800EF622F /* Embed Foundation Extensions */,
+				BB920F40A1324E50AC43889A /* Bundle HarborPlay */,
 			);
 			buildRules = (
 			);
@@ -974,6 +972,17 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		BB920F40A1324E50AC43889A /* Bundle HarborPlay */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			inputPaths = ("$(SRCROOT)/scripts/harbor/embed.sh",);
+			name = "Bundle HarborPlay";
+			outputPaths = ("$(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/Helpers/HarborPlay.app",);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "bash \"$SRCROOT/scripts/harbor/embed.sh\"";
+		};
 		7A0510A22F5A0000000000F1 /* Fill Missing Translations */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
@@ -1116,7 +1125,6 @@
 				C1A2B3C4E5F60601A9B0F2D8 /* LibraryView.swift in Sources */,
 				71BCEDD044DA937861EA30A8 /* HarborPlan.swift in Sources */,
 				71BCEDD044DA937861EA31A8 /* HarborService.swift in Sources */,
-				71BCEDD044DA937861EA32A8 /* HarborLandscape.swift in Sources */,
 				71BCEDD044DA937861EA33A8 /* HarborView.swift in Sources */,
 				C1A2B3C4E5F60601A9B0F1D8 /* LibraryCard.swift in Sources */,
 				C1A2B3C4E5F60601A9B0D1D8 /* DiscordConfigSection.swift in Sources */,
