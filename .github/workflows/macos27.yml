@@ -1,0 +1,56 @@
+name: macOS 27 interface and library tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/macos27.yml'
+      - 'Whisky/**'
+      - 'WhiskyKit/**'
+      - 'WhiskyUITests/**'
+      - 'Whisky.xcodeproj/**'
+permissions:
+  contents: read
+concurrency:
+  group: ui-27-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  interface:
+    runs-on: xcode-27
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Record macOS and Xcode versions
+        run: |
+          sw_vers
+          xcodebuild -version
+      - name: Build the native app and exercise the library
+        run: |
+          xcodebuild -project Whisky.xcodeproj -scheme Whisky -configuration Debug \
+            -destination 'platform=macOS,arch=arm64' -derivedDataPath build/HarborDerived \
+            -only-testing:WhiskyUITests/WhiskyUITests/testHarborFirstLaunch \
+            -resultBundlePath build/HarborUI.xcresult \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" test
+      - name: Export window screenshots
+        if: always()
+        run: |
+          if test -d build/HarborUI.xcresult; then
+            xcrun xcresulttool export attachments --path build/HarborUI.xcresult --output-path build/shots
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Harbor-screenshots-27
+          path: build/shots/
+          if-no-files-found: warn
+  library:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check library enumeration, manifests, sorting and game routing
+        run: swift test --package-path WhiskyKit --filter 'LibraryCatalogueTests|SteamLibraryTests|SteamAppManifestTests|GameRoutingTests'
