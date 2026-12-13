@@ -1,0 +1,50 @@
+name: HarborPlay compatibility checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/compatibility.yml'
+      - 'Whisky/Harbor/HarborPlan.swift'
+permissions:
+  contents: read
+jobs:
+  guest:
+    name: Steam integration fixtures (no EAC client)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          repository: Bil0000/harborplay
+          ref: d4c228fe1c15fcc5e63348b6abd9dcf1d34c54e6
+          persist-credentials: false
+      - name: Test game and runtime setup with temporary Steam files
+        run: python3 scripts/test/steam-fex-eac.py -v
+      - name: Verify Steam waits for readiness and receives the game ID once
+        run: bash scripts/test/steam-launch-app.sh
+  host:
+    name: HarborPlay 2.0.2 release self-test (no VM boot)
+    runs-on: macos-26
+    timeout-minutes: 8
+    steps:
+      - name: Verify release and test launch configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          sw_vers
+          sysctl hw.model kern.hv_support kern.hv_vmm_present || true
+          cd "$RUNNER_TEMP"
+          curl -fLsS --retry 2 -o app.dmg https://github.com/Bil0000/harborplay/releases/download/v2.0.2/HarborPlay-2.0.2.dmg
+          echo "412504156bcbef12a54f8450aeab6d48f5d82049775cd817f96986c2a1b50777  app.dmg" | shasum -a 256 -c -
+          mkdir mount
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/mount" app.dmg
+          trap 'hdiutil detach "$RUNNER_TEMP/mount"' EXIT
+          ditto mount/HarborPlay.app HarborPlay.app
+          codesign --verify --deep --strict HarborPlay.app
+          app="$RUNNER_TEMP/HarborPlay.app/Contents/MacOS/harborplay-vm"
+          "$app" --selftest-graphics-path --launch-app 2406770 2>&1 | tee check.log
+          grep -F 'selftest-graphics-path: PASS' check.log
+          grep -F 'harborplay.fex_eac=1' check.log
+          grep -F 'harborplay.launch_app=2406770' check.log
+          echo 'Verified the release and host launch configuration. No EAC client or protected session was run.' >> "$GITHUB_STEP_SUMMARY"
