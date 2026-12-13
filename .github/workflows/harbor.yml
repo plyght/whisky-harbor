@@ -1,0 +1,51 @@
+name: Whisky Harbor
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: harbor-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Record toolchain
+        run: |
+          sw_vers
+          xcodebuild -version
+          uname -m
+      - name: Test launch plan and build Apple silicon app
+        run: bash scripts/harbor/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Whisky-Harbor-arm64
+          path: |
+            build/harbor/Whisky-Harbor-arm64.zip
+            build/harbor/SHA256SUMS
+          if-no-files-found: error
+      - name: Exercise onboarding and capture the app window
+        run: |
+          xcodebuild -project Whisky.xcodeproj -scheme Whisky -configuration Debug \
+            -destination 'platform=macOS,arch=arm64' -derivedDataPath build/HarborDerived \
+            -only-testing:WhiskyUITests/WhiskyUITests/testHarborFirstLaunch \
+            -resultBundlePath build/HarborUI.xcresult \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" test
+      - name: Export screenshots
+        if: always()
+        run: |
+          if test -d build/HarborUI.xcresult; then
+            xcrun xcresulttool export attachments --path build/HarborUI.xcresult --output-path build/shots
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Harbor-screenshots
+          path: build/shots/
+          if-no-files-found: warn
